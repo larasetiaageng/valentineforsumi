@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>For Sumi Lee</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#050505;
+  color:#eee;
+  font-family:Georgia, serif;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+
+/* SECTIONS */
+section{
+  min-height:100vh;
+  padding:60px 20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  z-index:2;
+}
+
+/* TEXT REVEAL */
+.reveal span{
+  display:block;
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity 1.3s ease, transform 1.3s ease;
+}
+.reveal span.show{
+  opacity:1;
+  transform:none;
+}
+
+h1{font-size:40px;margin-bottom:10px}
+h2{font-size:28px;color:#c8aa78;margin-bottom:20px}
+p{font-size:18px;max-width:620px}
+.fade{opacity:.6;font-size:15px}
+
+/* PHOTOS */
+img.circle{
+  width:210px;
+  height:210px;
+  border-radius:50%;
+  object-fit:cover;
+  margin:25px 0;
+  filter:grayscale(45%) contrast(110%);
+  animation:heartbeat 7s ease-in-out infinite;
+}
+
+/* HEARTBEAT (HALUS) */
+@keyframes heartbeat{
+  0%,100%{transform:scale(1)}
+  45%{transform:scale(1.015)}
+}
+
+/* ZOMBIE SCENE */
+.zombie{
+  background:radial-gradient(circle at center,#240000,#050505 70%);
+}
+
+/* ENDING */
+.ending{
+  background:#000;
+}
+
+/* START BUTTON */
+.start-btn{
+  position:fixed;
+  inset:0;
+  background:#000;
+  color:#c8aa78;
+  font-size:18px;
+  border:none;
+  z-index:10;
+  letter-spacing:1px;
+}
+
+/* PARTICLES */
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* FADE TO BLACK */
+#fadeout{
+  position:fixed;
+  inset:0;
+  background:#000;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 3s ease;
+  z-index:20;
+}
+#fadeout.show{opacity:1}
+</style>
+</head>
+
+<body>
+
+<button class="start-btn">tap to begin</button>
+<div id="fadeout"></div>
+
+<audio id="bgm" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="particles"></canvas>
+
+<!-- OPENING -->
+<section class="reveal">
+  <span>Happy Valentine’s Day</span>
+  <span>Sumi Lee</span>
+  <span></span>
+  <span class="fade">Even in a broken world,</span>
+  <span class="fade">love still finds its way.</span>
+</section>
+
+<!-- PHOTOS -->
+<section class="reveal">
+  <span>Different places.</span>
+  <span>Same moment.</span>
+  <img src="her.jpg" class="circle">
+  <img src="me.jpg" class="circle">
+</section>
+
+<!-- ZOMBIE SCENE -->
+<section class="reveal zombie">
+  <span>In this world,</span>
+  <span>hearts stopped beating.</span>
+  <span></span>
+  <span>But somehow,</span>
+  <span>mine still remembers you.</span>
+</section>
+
+<!-- CONFESSION -->
+<section class="reveal">
+  <span>I didn’t plan for this.</span>
+  <span>I didn’t expect that someone</span>
+  <span>so far away</span>
+  <span>could feel this close.</span>
+</section>
+
+<!-- ENDING -->
+<section class="reveal ending" id="end">
+  <span>I don’t need answers today.</span>
+  <span>I just wanted you to know —</span>
+  <span style="color:#c8aa78">you matter to me.</span>
+  <span></span>
+  <span class="fade">— Lara Setia Ageng S.S</span>
+  <span class="fade">Jakarta, February 14th 2026</span>
+</section>
+
+<script>
+/* START MUSIC */
+const btn=document.querySelector(".start-btn");
+const bgm=document.getElementById("bgm");
+btn.onclick=()=>{
+  bgm.play();
+  btn.style.display="none";
+};
+
+/* TEXT REVEAL */
+document.querySelectorAll(".reveal").forEach(block=>{
+  const spans=block.querySelectorAll("span");
+  const obs=new IntersectionObserver(e=>{
+    if(e[0].isIntersecting){
+      spans.forEach((s,i)=>{
+        setTimeout(()=>s.classList.add("show"), i*900);
+      });
+      obs.disconnect();
+    }
+  },{threshold:0.3});
+  obs.observe(block);
+});
+
+/* PARTICLES */
+const c=document.getElementById("particles");
+const ctx=c.getContext("2d");
+let w,h,particles=[];
+let zombieMode=false;
+
+function resize(){
+  w=c.width=innerWidth;
+  h=c.height=innerHeight;
+}
+resize(); addEventListener("resize",resize);
+
+function createParticles(color){
+  particles=[];
+  for(let i=0;i<90;i++){
+    particles.push({
+      x:Math.random()*w,
+      y:Math.random()*h,
+      r:Math.random()*1.6+.3,
+      s:Math.random()*.4+.1,
+      c:color
+    });
+  }
+}
+createParticles("rgba(255,255,255,.12)");
+
+function draw(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.c;
+    ctx.fill();
+    p.y+=p.s;
+    if(p.y>h) p.y=0;
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ZOMBIE COLOR SWITCH */
+const zombie=document.querySelector(".zombie");
+new IntersectionObserver(e=>{
+  zombieMode=e[0].isIntersecting;
+  createParticles(zombieMode?"rgba(180,60,60,.18)":"rgba(255,255,255,.12)");
+},{threshold:.4}).observe(zombie);
+
+/* FADE TO BLACK AT END */
+const end=document.getElementById("end");
+new IntersectionObserver(e=>{
+  if(e[0].isIntersecting){
+    setTimeout(()=>{
+      document.getElementById("fadeout").classList.add("show");
+    },4000);
+  }
+},{threshold:.6}).observe(end);
+</script>
+
+</body>
+</html>
